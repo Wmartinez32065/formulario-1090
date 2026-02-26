@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>10-90 | Informe de Labor Realizada</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0c1222;
+    --navy2: #1a365d;
+    --gold: #f59e0b;
+    --slate: #475569;
+    --light: #f1f5f9;
+    --border: #d1d5db;
+    --white: #ffffff;
+    --success: #065f46;
+    --radius: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--light);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { max-width: 560px; margin: 0 auto; min-height: 100vh; background: var(--light); position: relative; }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0c1222 0%, #162544 50%, #1a365d 100%);
+    color: #fff; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  }
+  .header-left { display: flex; align-items: center; gap: 10px; }
+  .badge {
+    background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a;
+    font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 13px;
+    padding: 5px 10px; border-radius: 6px; letter-spacing: 1.5px;
+  }
+  .header-title { font-size: 15px; font-weight: 800; letter-spacing: -0.3px; }
+  .header-sub { font-size: 10px; opacity: 0.55; font-weight: 500; margin-top: 1px; }
+  .header-actions { display: flex; gap: 6px; }
+  .hdr-btn {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+    color: #fff; padding: 5px 10px; border-radius: 7px; font-size: 11px;
+    font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .back-btn {
+    background: rgba(255,255,255,0.12); border: none; color: #fff; width: 34px; height: 34px;
+    border-radius: 8px; font-size: 18px; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; font-family: inherit;
+  }
+
+  /* SETTINGS BAR */
+  .settings-bar {
+    background: #fff; border-bottom: 2px solid #e2e8f0; padding: 12px 14px;
+    display: none; /* hidden by default, shown via JS */
+  }
+  .settings-bar.active { display: block; }
+  .settings-bar label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--slate); letter-spacing: 0.6px; display: block; margin-bottom: 4px; }
+  .settings-bar input {
+    width: 100%; padding: 9px 10px; border: 1.5px solid var(--border); border-radius: 7px;
+    font-size: 12px; font-family: 'JetBrains Mono', monospace; outline: none;
+  }
+  .settings-bar .hint { font-size: 10px; color: #94a3b8; margin-top: 4px; line-height: 1.4; }
+  .settings-bar .status { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 11px; font-weight: 600; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .status-dot.green { background: #22c55e; }
+  .status-dot.red { background: #ef4444; }
+  .status-dot.yellow { background: #f59e0b; }
+
+  /* TYPE GRID */
+  .content { padding: 14px; }
+  .section-title { font-size: 12px; font-weight: 700; color: var(--slate); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.8px; }
+  .type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .type-card {
+    display: flex; align-items: center; gap: 10px; padding: 14px 12px; background: #fff;
+    border: 1px solid #e2e8f0; border-radius: var(--radius); cursor: pointer;
+    transition: all 0.15s; text-align: left; font-family: inherit;
+  }
+  .type-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+  .type-card:active { transform: scale(0.98); }
+  .type-icon {
+    width: 40px; height: 40px; border-radius: var(--radius); display: flex;
+    align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+  }
+  .type-label { font-size: 12px; font-weight: 700; color: #1e293b; line-height: 1.3; }
+
+  /* FORM SECTIONS */
+  .form-section { margin-bottom: 14px; border-radius: var(--radius); overflow: hidden; border: 1px solid #e2e8f0; background: #fff; }
+  .section-header {
+    color: #fff; padding: 10px 14px; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.8px; text-transform: uppercase; display: flex;
+    align-items: center; justify-content: space-between; cursor: pointer; user-select: none;
+  }
+  .section-header .arrow { font-size: 14px; transition: transform 0.2s; }
+  .section-header .arrow.closed { transform: rotate(-90deg); }
+  .section-body { padding: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+  /* FIELDS */
+  .field { min-width: 0; }
+  .field.span-2 { grid-column: span 2; }
+  .field.span-3 { grid-column: 1 / -1; }
+  .field label {
+    display: block; font-size: 10px; font-weight: 700; color: var(--slate);
+    margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.6px;
+  }
+  .field label .req { color: #dc2626; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 10px; border: 1.5px solid var(--border); border-radius: 7px;
+    font-size: 14px; font-family: 'DM Sans', sans-serif; background: #fff;
+    outline: none; transition: border-color 0.15s; -webkit-appearance: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--navy2); }
+  
+  /* SEARCHABLE SELECT */
+  .search-select { position: relative; }
+  .search-select .ss-display {
+    width: 100%; padding: 10px; border: 1.5px solid var(--border); border-radius: 7px;
+    font-size: 14px; font-family: 'DM Sans', sans-serif; background: #fff;
+    cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    min-height: 42px; color: #1e293b;
+  }
+  .search-select .ss-display.placeholder { color: #94a3b8; }
+  .search-select .ss-dropdown {
+    position: fixed; left: 0; right: 0; bottom: 0; top: 0; z-index: 200;
+    background: rgba(0,0,0,0.5); display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .search-select .ss-panel {
+    background: #fff; border-radius: 16px 16px 0 0; max-height: 75vh;
+    display: flex; flex-direction: column; overflow: hidden;
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .ss-panel .ss-search-wrap {
+    padding: 12px 14px; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; background: #fff;
+  }
+  .ss-panel .ss-search {
+    width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 14px; font-family: 'DM Sans', sans-serif; outline: none;
+  }
+  .ss-panel .ss-search:focus { border-color: var(--navy2); }
+  .ss-panel .ss-list { overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
+  .ss-panel .ss-item {
+    padding: 12px 16px; border-bottom: 1px solid #f1f5f9; cursor: pointer; font-size: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .ss-panel .ss-item:active { background: #eff6ff; }
+  .ss-panel .ss-item.selected { background: #eff6ff; font-weight: 700; color: #1d4ed8; }
+  .ss-panel .ss-item.group-header {
+    font-weight: 800; font-size: 11px; color: #0f172a; background: #e2e8f0;
+    letter-spacing: 0.8px; padding: 8px 16px; cursor: default; text-transform: uppercase;
+  }
+  .ss-panel .ss-cancel {
+    padding: 14px; text-align: center; font-weight: 700; font-size: 15px;
+    color: #dc2626; border-top: 1px solid #e2e8f0; cursor: pointer; background: #fff;
+  }
+  .field textarea { min-height: 72px; resize: vertical; }
+
+  /* CHECKBOX */
+  .check-field { display: flex; align-items: center; gap: 10px; padding-top: 20px; cursor: pointer; }
+  .check-box {
+    width: 22px; height: 22px; border-radius: 5px; border: 2px solid #cbd5e1;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    transition: all 0.15s; background: #fff;
+  }
+  .check-box.checked { background: #1d4ed8; border-color: #1d4ed8; }
+  .check-box .tick { color: #fff; font-size: 13px; font-weight: 700; display: none; }
+  .check-box.checked .tick { display: block; }
+
+  /* SUBMIT */
+  .submit-btn {
+    width: 100%; padding: 15px; color: #fff; border: none; border-radius: var(--radius);
+    font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 16px;
+    font-family: 'DM Sans', sans-serif; letter-spacing: 0.5px;
+    transition: all 0.15s; box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .submit-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+    padding: 12px 24px; border-radius: 12px; display: flex; align-items: center;
+    gap: 10px; z-index: 100; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    font-size: 14px; font-weight: 700; color: #fff;
+    animation: slideDown 0.3s ease;
+  }
+  .toast.success { background: var(--success); }
+  .toast.error { background: #991b1b; }
+  .toast.sending { background: #1e40af; }
+  @keyframes slideDown { from { opacity: 0; transform: translate(-50%, -20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+  /* HISTORY */
+  .history-panel { background: #fff; border-bottom: 2px solid #e2e8f0; }
+  .history-header { padding: 12px 16px; border-bottom: 1px solid #e2e8f0; font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; }
+  .history-list { max-height: 300px; overflow: auto; }
+  .hist-item { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid #f1f5f9; }
+  .hist-item .meta { flex: 1; min-width: 0; }
+  .hist-item .meta .name { font-size: 13px; font-weight: 700; }
+  .hist-item .meta .detail { font-size: 11px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* FOOTER */
+  .footer { text-align: center; padding: 20px 16px; font-size: 10px; color: #94a3b8; letter-spacing: 0.3px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .section-body { grid-template-columns: 1fr !important; }
+    .field.span-2, .field.span-3 { grid-column: 1 / -1; }
+    .header-title { font-size: 13px; }
+    .type-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+    .type-card { padding: 12px 10px; }
+    .type-icon { width: 36px; height: 36px; font-size: 18px; }
+    .type-label { font-size: 11px; }
+    .content { padding: 10px; }
+  }
+  @media (max-width: 380px) {
+    .type-grid { grid-template-columns: 1fr; }
+  }
+
+  .hidden { display: none !important; }
+
+  /* LOADING SPINNER */
+  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <button class="back-btn hidden" id="backBtn" onclick="goBack()">←</button>
+      <div class="badge">10-90</div>
+      <div>
+        <div class="header-title" id="headerTitle">Labor Realizada</div>
+        <div class="header-sub">Distrito 07 • Bayamón</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="hdr-btn" onclick="toggleSettings()" title="Admin" style="opacity:0.4;font-size:9px">⚙️</button>
+      <button class="hdr-btn" id="exportBtn" onclick="exportCSV()" style="opacity:0.4" disabled>📥 CSV</button>
+      <button class="hdr-btn hidden" id="histBtn" onclick="toggleHistory()">📊 <span id="histCount">0</span></button>
+    </div>
+  </div>
+
+  <!-- SETTINGS BAR -->
+  <div class="settings-bar" id="settingsBar">
+    <label>URL del Webhook (Power Automate)</label>
+    <input type="url" id="webhookUrl" placeholder="https://prod-XX.westus.logic.azure.com:443/workflows/..." oninput="saveWebhook()">
+    <div class="hint">
+      Pegue aquí la URL del flujo de Power Automate. Sin esta URL, los datos solo se guardan localmente y se exportan por CSV.
+    </div>
+    <div class="status" id="webhookStatus">
+      <span class="status-dot yellow"></span> Sin configurar
+    </div>
+  </div>
+
+  <!-- HISTORY PANEL -->
+  <div class="history-panel hidden" id="historyPanel">
+    <div class="history-header">
+      <span>Registros (<span id="histTotal">0</span>)</span>
+      <button class="hdr-btn" onclick="clearHistory()" style="font-size:10px">🗑️ Limpiar</button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="content" id="mainContent">
+    <!-- TYPE SELECTOR (default view) -->
+    <div id="typeSelector">
+      <div class="section-title">¿Qué desea reportar?</div>
+      <div class="type-grid" id="typeGrid"></div>
+    </div>
+
+    <!-- FORM AREA (hidden by default) -->
+    <div id="formArea" class="hidden"></div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">Formulario 10-90 • Superintendencia Auxiliar Operaciones de Campo • 2026</div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast hidden" id="toast"></div>
+
+<script>
+// ============================================================
+// DATA DEFINITIONS
+// ============================================================
+const EVENT_TYPES = [
+  { id:"arresto", label:"Arresto", icon:"⚖️", color:"#b91c1c", bg:"#fef2f2" },
+  { id:"incidente", label:"Incidente / Querella", icon:"📋", color:"#1d4ed8", bg:"#eff6ff" },
+  { id:"arma", label:"Incautación Arma", icon:"🔫", color:"#7e22ce", bg:"#faf5ff" },
+  { id:"droga", label:"Incautación Droga", icon:"💊", color:"#15803d", bg:"#f0fdf4" },
+  { id:"boleto", label:"Boletos Expedidos", icon:"🎫", color:"#b45309", bg:"#fffbeb" },
+  { id:"allanamiento", label:"Allanamiento", icon:"🚪", color:"#334155", bg:"#f1f5f9" },
+  { id:"fuerza", label:"Uso de Fuerza", icon:"🛡️", color:"#c2410c", bg:"#fff7ed" },
+  { id:"vehiculo", label:"Vehículo Ocupado", icon:"🚗", color:"#0f766e", bg:"#f0fdfa" },
+  { id:"hallazgo", label:"Hallazgo", icon:"🔍", color:"#475569", bg:"#f8fafc" },
+  { id:"accidente", label:"Accidente", icon:"⚠️", color:"#a16207", bg:"#fefce8" },
+];
+
+const DELITOS = [
+  "── GRUPO A ──────────────",
+  "09A - Asesinato y homicidio voluntario",
+  "09B - Homicidio sin premeditación negligente",
+  "09C - Homicidio justificable",
+  "100 - Secuestro / Rapto",
+  "11A - Violación a la fuerza",
+  "11D - Actos lascivos",
+  "64A - Sexuales comerciales",
+  "64B - Servidumbre involuntaria",
+  "120 - Robo",
+  "13A - Agresión grave",
+  "13B - Agresión simple",
+  "13C - Intimidación",
+  "200 - Incendio",
+  "210 - Extorsión / Chantaje",
+  "220 - Escalamiento / Allanamiento de morada",
+  "23A - Raterismo",
+  "23B - Hurto de carteras",
+  "23C - Ratería de tiendas",
+  "23D - Hurto de objetos extraídos de edificios",
+  "23E - Hurto de objetos de máq. operados moneda",
+  "23F - Hurto de objetos extraídos de veh. motor",
+  "23G - Hurto de piezas/accesorios de veh. motor",
+  "23H - Todo otro tipo de hurto",
+  "240 - Hurto de auto",
+  "250 - Falsificación de monedas y otros objetos",
+  "26A - Falsas apariencias / Timo / Estafa",
+  "26B - Fraude de tarjetas de crédito / Cajeros",
+  "26C - Hacerse pasar por otro",
+  "26D - Fraude de asistencia social",
+  "26E - Fraude de comunicaciones",
+  "26F - Robo de identidad",
+  "26G - Invasión a computadora / Hacking",
+  "270 - Desfalco",
+  "280 - Delitos de bienes hurtados",
+  "290 - Destrucción / Daños / Vandalismo",
+  "35A - Infracciones de drogas / Narcóticos",
+  "35B - Infracciones de equipo de drogas",
+  "36A - Incesto",
+  "36B - Violación estatutaria",
+  "370 - Pornografía / Material obsceno",
+  "39A - Apuestas",
+  "39B - Operar/Promover/Ayudar en el juego",
+  "39C - Infracciones de equipo de juego",
+  "39D - Interferencias en los deportes",
+  "720 - Negligencia simple/grave (animales)",
+  "40A - Prostitución",
+  "40B - Ayudar o promover la prostitución",
+  "40C - Compra de prostitución",
+  "500 - Violación de no contacto / Orden protección",
+  "510 - Soborno",
+  "520 - Infracciones de leyes de armas",
+  "── GRUPO B ──────────────",
+  "90B - Infracciones de queda / Vagabundeo / Vagancia",
+  "90C - Conducta contra la moral pública",
+  "90D - Guiar en estado de embriaguez",
+  "90F - Delitos de familia no violentos",
+  "90G - Infracciones de leyes de licor",
+  "90J - Allanamiento de inmueble",
+  "90Z - Todos los demás delitos",
+  "── OTROS ────────────────",
+  "Ley 22",
+  "Ley 54",
+  "Orden de arresto",
+  "Otro"
+];
+const TIPOS_ARMA = ["Revólver","Pistola","Escopeta","Rifle"];
+const TIPOS_DROGA = ["Heroína","Cocaína","Marihuana","Crack","Medicamentos","Fentanyl"];
+const UNIDADES_DROGA = ["Kilos","Gramos","Onzas","Bolsitas","Decks","Libras","Envases/Copos","Cigarrillos","Plantas","Sintética","Cápsulas","Pastillas","Subuxone"];
+const TIPOS_BOLETO = ["Velocidad","Vel. zona escolar","Luz roja","Pare","Paseo","Celular","Cinturones/Asientos","Marbete","Inspección","Ruidos innecesarios","Tintes/Cristales","Boletos camiones","Conducir sin licencia","Otro"];
+const DENUNCIAS = ["Ley de Droga","Ley de Armas","Ley 22","Ley 54","Obstrucción","Robo","Embriaguez","Agresión a policía","Orden de arresto","Otros"];
+
+// ============================================================
+// FORM DEFINITIONS - each type defines its sections and fields
+// ============================================================
+const FORMS = {
+  arresto: {
+    sections: [
+      { title:"Información del Evento", icon:"📍", color:"#0f172a", fields:[
+        {n:"fecha",l:"Fecha",t:"date",r:true},{n:"hora",l:"Hora",t:"time",r:true},{n:"placa",l:"Placa Agente",r:true,p:"Ej: 38022"},
+        {n:"querella",l:"Núm. Querella",r:true,s:2,p:"2026:7-XXX:XXXXXX"},{n:"incidenteDDD",l:"Núm. Incidente (DDD)"},
+        {n:"delito",l:"Tipo de Delito",t:"select",o:DELITOS,r:true,s:3}
+      ]},
+      { title:"Datos del Arrestado", icon:"👤", color:"#7f1d1d", fields:[
+        {n:"nombre",l:"Nombre Completo",r:true,s:2},{n:"edad",l:"Edad",t:"number"},
+        {n:"alias",l:"Alias"},{n:"sexo",l:"Sexo",t:"select",o:["Hombre","Mujer"],r:true},
+        {n:"menor",l:"¿Menor?",t:"select",o:["No","Sí - Varón","Sí - Fémina"]},
+        {n:"direccion",l:"Dirección del Arresto",s:3}
+      ]},
+      { title:"Clasificaciones Especiales", icon:"⭐", color:"#44403c", fields:[
+        {n:"masBuscados",l:"10 Más Buscados",t:"check"},{n:"gatillero",l:"Gatillero",t:"check"},
+        {n:"probatoria",l:"Probatoria",t:"check"},{n:"agenciaAfiche",l:"Agencia Afiche",t:"check"},
+        {n:"orgCriminal",l:"Organización Criminal"},{n:"puestoOrg",l:"Puesto en Organización"}
+      ]},
+      { title:"Información Judicial", icon:"🏛️", color:"#14532d", fields:[
+        {n:"fianza",l:"Fianza ($)",t:"number"},{n:"pueblo",l:"Pueblo"},{n:"nombreFiscal",l:"Nombre del Fiscal"},
+        {n:"fiscalAutoriza",l:"Fiscal Autoriza",t:"check"},{n:"juezExpide",l:"Juez Expide Orden",t:"check"},
+        {n:"fiscalConsulta",l:"Fiscal Consulta",t:"check"},{n:"juezRegla6",l:"Juez Regla 6",t:"check"},
+        {n:"citado",l:"Citado",t:"check"},{n:"radicado",l:"Radicado",t:"check"},
+        {n:"ingresadoEstatal",l:"Ingresado Estatal",t:"check"},{n:"agenciaReferido",l:"Agencia Referido"},
+        {n:"causa",l:"Causa"}
+      ]},
+      { title:"Notas", icon:"📝", color:"#64748b", fields:[
+        {n:"observaciones",l:"Observaciones",t:"textarea",p:"Detalles adicionales..."}
+      ]}
+    ]
+  },
+  incidente: {
+    sections: [
+      { title:"Información del Incidente", icon:"📍", color:"#0f172a", fields:[
+        {n:"fecha",l:"Fecha",t:"date",r:true},{n:"hora",l:"Hora",t:"time",r:true},{n:"placa",l:"Placa Agente",r:true},
+        {n:"querella",l:"Núm. Querella",r:true,s:2}
+      ]},
+      { title:"Clasificación", icon:"📊", color:"#1e3a5f", fields:[
+        {n:"tipoDenuncia",l:"Tipo de Denuncia",t:"select",o:DENUNCIAS,r:true,s:2},{n:"pueblo",l:"Pueblo"},
+        {n:"hombres",l:"Hombres",t:"number"},{n:"mujeres",l:"Mujeres",t:"number"},{n:"menores",l:"Menores",t:"number"},
+        {n:"descripcion",l:"Descripción",t:"textarea",p:"Breve descripción de los hechos..."}
+      ]}
+    ]
+  },
+  arma: {
+    sections: [
+      { title:"Información del Evento", icon:"📍", color:"#0f172a", fields:[
+        {n:"fecha",l:"Fecha",t:"date",r:true},{n:"hora",l:"Hora",t:"time",r:true},{n:"placa",l:"Placa Agente"},
+        {n:"querella",l:"Núm. Querella",s:2}
+      ]},
+      { title:"Datos del Arma", icon:"🔫", color:"#581c87", fields:[
+        {n:"tipoArma",l:"Tipo de Arma",t:"select",o:TIPOS_ARMA,r:true},{n:"calibre",l:"Calibre"},{n:"serie",l:"Serie"},
+        {n:"clase",l:"Clase"},{n:"marca",l:"Marca"},{n:"modelo",l:"Modelo"},
+        {n:"cargadores",l:"Cargadores",t:"number"},{n:"municiones",l:"Municiones",t:"number"},{n:"casquillos",l:"Casquillos",t:"number"}
+      ]},
+      { title:"Estatus y Contexto", icon:"📊", color:"#44403c", fields:[
+        {n:"contexto",l:"Contexto",t:"select",o:["Arresto","Allanamiento","Hallazgo","Investigación","Confiscado","Recuperado"],s:2},
+        {n:"dinero",l:"Dinero ($)",t:"number"},
+        {n:"rastreado",l:"Rastreado en Sistema",t:"check"},{n:"forense",l:"Llevada a Forense",t:"check"},{n:"analizadaForense",l:"Analizada Forense",t:"check"},
+        {n:"observaciones",l:"Observaciones",t:"textarea"}
+      ]}
+    ]
+  },
+  droga: {
+    sections: [
+      { title:"Información del Evento", icon:"📍", color:"#0f172a", fields:[
+        {n:"fecha",l:"Fecha",t:"date",r:true},{n:"hora",l:"Hora",t:"time",r:true},{n:"placa",l:"Placa Agente"},
+        {n:"querella",l:"Núm. Querella",s:2}
+      ]},
+      { title:"Sustancia Ocupada", icon:"💊", color:"#14532d", fields:[
+        {n:"tipoDroga",l:"Tipo de Droga",t:"select",o:TIPOS_DROGA,r:true},{n:"unidad",l:"Unidad",t:"select",o:UNIDADES_DROGA,r:true},
+        {n:"cantidad",l:"Cantidad",t:"number",r:true},
+        {n:"contexto",l:"Mediante",t:"select",o:["Arresto","Allanamiento","Hallazgo","Registro Consentimiento"],s:2},
+        {n:"dinero",l:"Dinero ($)",t:"number"},
+        {n:"observaciones",l:"Observaciones",t:"textarea"}
+      ]}
+    ]
+  },
+  boleto: {
+    sections: [
+      { title:"Información General", icon:"📍", color:"#0f172a", fields:[
+        {n:"fecha",l:"Fecha",t:"date",r:true},{n:"placa",l:"Placa Agente",r:true}
+      ]},
+      { title:"Boletos Expedidos", icon:"🎫", color:"#92400e", fields:
+        TIPOS_BOLETO.map(b => ({n:`b_${b.replace(/[^a-zA-Z]/g,'')}`,l:b,t:"number"}))
+      },
+      { title:"Notas", icon:"📝", color:"#64748b", fields:[
+        {n:"observaciones",l:"Observaciones",t:"textarea"}
+      ]}
+    ]
+  },
+  allanamiento: {
+    sections: [
+      { title:"Información General", icon:"📍", color:"#0f172a", fields:[
+        {n:"fecha",l:"Fecha",t:"date",r:true},{n:"hora",l:"Hora",t:"time",r:true},{n:"placa",l:"Placa Agente"},
+        {n:"querella",l:"Núm. Querella",s:2}
+      ]},
+      { title:"Detalles del Allanamiento", icon:"🚪", color:"#1e293b", fields:[
+        {n:"tipoAllanamiento",l:"Tipo",t:"select",o:["Allanamiento","Registro Consentimiento","Demostración"],r:true},
+        {n:"objetivo",l:"Objetivo",t:"select",o:["Propiedad","Vehículo","Persona","Propiedad y Vehículo","Propiedad, Vehículos y Personas"]},
+        {n:"resultado",l:"Resultado",t:"select",o:["Droga","Armas","Otros","Droga y Armas","Sin resultado"]},
+        {n:"direccion",l:"Dirección",s:3},
+        {n:"observaciones",l:"Observaciones",t:"textarea"}
+      ]}
+    ]
+  },
+  fuerza: {
+    sections: [
+      { title:"Información General", icon:"📍", color:"#0f172a", fields:[
+        {n:"fecha",l:"Fecha",t:"date",r:true},{n:"hora",l:"Hora",t:"time",r:true},{n:"placa",l:"Placa Agente"},
+        {n:"querella",l:"Núm. Querella",s:2}
+      ]},
+      { title:"Uso de Fuerza", icon:"🛡️", color:"#9a3412", fields:[
+        {n:"nivel",l:"Nivel",t:"select",o:["Nivel 1 - Presencia/Verbal","Nivel 2 - Control físico","Nivel 3 - Tácticas defensivas","Nivel 4 - Fuerza letal"],r:true,s:3},
+        {n:"descripcion",l:"Descripción",t:"textarea",r:true,p:"Describa las circunstancias..."}
+      ]}
+    ]
+  },
+  vehiculo: {
+    sections: [
+      { title:"Información General", icon:"📍", color:"#0f172a", fields:[
+        {n:"fecha",l:"Fecha",t:"date",r:true},{n:"hora",l:"Hora",t:"time"},{n:"placa",l:"Placa Agente"},
+        {n:"querella",l:"Núm. Querella",s:2}
+      ]},
+      { title:"Datos del Vehículo", icon:"🚗", color:"#115e59", fields:[
+        {n:"estatus",l:"Estatus",t:"select",o:["Ocupado Investigación","Confiscado","Recuperado"],r:true},
+        {n:"marca",l:"Marca"},{n:"modelo",l:"Modelo"},{n:"color",l:"Color"},{n:"tablilla",l:"Tablilla"},
+        {n:"observaciones",l:"Observaciones",t:"textarea"}
+      ]}
+    ]
+  },
+  hallazgo: {
+    sections: [
+      { title:"Información General", icon:"📍", color:"#0f172a", fields:[
+        {n:"fecha",l:"Fecha",t:"date",r:true},{n:"hora",l:"Hora",t:"time"},{n:"placa",l:"Placa Agente"},
+        {n:"ubicacion",l:"Ubicación",s:2}
+      ]},
+      { title:"Hallazgo", icon:"🔍", color:"#374151", fields:[
+        {n:"categoria",l:"Categoría",t:"select",o:["Arma","Droga","Vehículo","Dinero","Otro"],r:true,s:2},
+        {n:"descripcion",l:"Descripción",t:"textarea",r:true,p:"Detalle del hallazgo..."}
+      ]}
+    ]
+  },
+  accidente: {
+    sections: [
+      { title:"Información General", icon:"📍", color:"#0f172a", fields:[
+        {n:"fecha",l:"Fecha",t:"date",r:true},{n:"hora",l:"Hora",t:"time",r:true},{n:"placa",l:"Placa Agente"},
+        {n:"ubicacion",l:"Ubicación",s:2}
+      ]},
+      { title:"Clasificación", icon:"⚠️", color:"#854d0e", fields:[
+        {n:"tipo",l:"Tipo",t:"select",o:["Fatal","Grave","Conducir sin licencia","Otro"],r:true},
+        {n:"vehiculos",l:"Vehículos",t:"number"},{n:"lesionados",l:"Lesionados",t:"number"},
+        {n:"fatalidades",l:"Fatalidades",t:"number"},
+        {n:"descripcion",l:"Descripción",t:"textarea"}
+      ]}
+    ]
+  }
+};
+
+// ============================================================
+// STATE
+// ============================================================
+// ============================================================
+// ⚠️ CONFIGURACION — PEGUE SU URL DEL WEBHOOK AQUI ABAJO ⚠️
+// ============================================================
+const WEBHOOK_URL = "https://prod-11.usgovtexas.logic.azure.us:443/workflows/2e16547253964a148d81df6b2b976b34/triggers/manual/paths/invoke?api-version=2016-06-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=yMKUwG8eF_rYW8-uCksa-sMFO2oLQtWZxvHtehdojWI";
+// Ejemplo: const WEBHOOK_URL = "https://prod-XX.westus.logic.azure.com:443/workflows/...";
+
+// PIN de administrador para acceder a configuración (cambie este número)
+const ADMIN_PIN = "32065-8";
+
+let currentType = null;
+let formData = {};
+let history = JSON.parse(localStorage.getItem('1090_history') || '[]');
+let webhookUrl = WEBHOOK_URL !== "PEGAR_URL_AQUI" ? WEBHOOK_URL : (localStorage.getItem('1090_webhook') || '');
+
+// ============================================================
+// INITIALIZATION
+// ============================================================
+function init() {
+  renderTypeGrid();
+  updateHistoryUI();
+  const urlInput = document.getElementById('webhookUrl');
+  if (WEBHOOK_URL !== "PEGAR_URL_AQUI") {
+    urlInput.value = WEBHOOK_URL;
+    urlInput.disabled = true;
+    urlInput.style.opacity = '0.6';
+    document.querySelector('.settings-bar .hint').textContent = '✅ URL configurada directamente en el código. Los agentes no pueden modificarla.';
+  } else {
+    urlInput.value = webhookUrl;
+  }
+  updateWebhookStatus();
+}
+
+// ============================================================
+// RENDER TYPE GRID
+// ============================================================
+function renderTypeGrid() {
+  const grid = document.getElementById('typeGrid');
+  grid.innerHTML = EVENT_TYPES.map(et => `
+    <button class="type-card" onclick="selectType('${et.id}')">
+      <div class="type-icon" style="background:${et.bg};color:${et.color}">${et.icon}</div>
+      <span class="type-label">${et.label}</span>
+    </button>
+  `).join('');
+}
+
+// ============================================================
+// SELECT TYPE & RENDER FORM
+// ============================================================
+function selectType(typeId) {
+  currentType = typeId;
+  formData = {};
+  const ev = EVENT_TYPES.find(e => e.id === typeId);
+  document.getElementById('headerTitle').textContent = ev.label;
+  document.getElementById('backBtn').classList.remove('hidden');
+  document.getElementById('typeSelector').classList.add('hidden');
+  const area = document.getElementById('formArea');
+  area.classList.remove('hidden');
+
+  const form = FORMS[typeId];
+  let html = '';
+  form.sections.forEach(sec => {
+    html += `<div class="form-section">
+      <div class="section-header" style="background:${sec.color}" onclick="toggleSection(this)">
+        <span>${sec.icon || ''} ${sec.title}</span>
+        <span class="arrow">▾</span>
+      </div>
+      <div class="section-body">`;
+    sec.fields.forEach(f => {
+      const span = f.s === 3 ? 'span-3' : f.s === 2 ? 'span-2' : '';
+      if (f.t === 'check') {
+        html += `<div class="field ${span}">
+          <div class="check-field" onclick="toggleCheck('${f.n}', this)">
+            <div class="check-box" id="chk_${f.n}"><span class="tick">✓</span></div>
+            <label style="cursor:pointer;margin:0">${f.l}</label>
+          </div>
+        </div>`;
+      } else if (f.t === 'select') {
+        if (f.o.length > 20) {
+          html += `<div class="field ${span}">
+            <label>${f.l}${f.r ? '<span class="req"> *</span>' : ''}</label>
+            <div class="search-select" id="ss_${f.n}">
+              <div class="ss-display placeholder" onclick="openSearchSelect('${f.n}')">
+                — Seleccionar — <span style="font-size:10px;opacity:0.5">▼</span>
+              </div>
+            </div>
+            <input type="hidden" id="f_${f.n}">
+          </div>`;
+        } else {
+          html += `<div class="field ${span}">
+            <label>${f.l}${f.r ? '<span class="req"> *</span>' : ''}</label>
+            <select id="f_${f.n}" onchange="formData['${f.n}']=this.value">
+              <option value="">— Seleccionar —</option>
+              ${f.o.map(op => op.startsWith('──') ? `<option disabled style="font-weight:800;color:#0f172a;background:#e2e8f0;font-size:11px">${op}</option>` : `<option value="${op}">${op}</option>`).join('')}
+            </select>
+          </div>`;
+        }
+      } else if (f.t === 'textarea') {
+        html += `<div class="field span-3">
+          <label>${f.l}${f.r ? '<span class="req"> *</span>' : ''}</label>
+          <textarea id="f_${f.n}" placeholder="${f.p || ''}" oninput="formData['${f.n}']=this.value"></textarea>
+        </div>`;
+      } else {
+        const inputType = f.t || 'text';
+        const inputMode = f.t === 'number' ? 'inputmode="numeric"' : '';
+        html += `<div class="field ${span}">
+          <label>${f.l}${f.r ? '<span class="req"> *</span>' : ''}</label>
+          <input type="${inputType}" id="f_${f.n}" placeholder="${f.p || ''}" ${inputMode} oninput="formData['${f.n}']=this.value">
+        </div>`;
+      }
+    });
+    html += `</div></div>`;
+  });
+
+  html += `<button class="submit-btn" id="submitBtn" style="background:${ev.color}" onclick="submitForm()">
+    Enviar Registro
+  </button>`;
+
+  area.innerHTML = html;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============================================================
+// FORM INTERACTIONS
+// ============================================================
+function toggleSection(el) {
+  const body = el.nextElementSibling;
+  const arrow = el.querySelector('.arrow');
+  if (body.style.display === 'none') {
+    body.style.display = 'grid';
+    arrow.classList.remove('closed');
+  } else {
+    body.style.display = 'none';
+    arrow.classList.add('closed');
+  }
+}
+
+function toggleCheck(name, el) {
+  const box = document.getElementById('chk_' + name);
+  const isChecked = box.classList.contains('checked');
+  if (isChecked) {
+    box.classList.remove('checked');
+    formData[name] = false;
+  } else {
+    box.classList.add('checked');
+    formData[name] = true;
+  }
+}
+
+function goBack() {
+  currentType = null;
+  formData = {};
+  document.getElementById('headerTitle').textContent = 'Labor Realizada';
+  document.getElementById('backBtn').classList.add('hidden');
+  document.getElementById('typeSelector').classList.remove('hidden');
+  document.getElementById('formArea').classList.add('hidden');
+  document.getElementById('formArea').innerHTML = '';
+}
+
+// ============================================================
+// SUBMIT FORM
+// ============================================================
+async function submitForm() {
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Enviando...';
+
+  const entry = {
+    tipo_evento: currentType,
+    fecha_registro: new Date().toLocaleString('es-PR'),
+    ...formData
+  };
+
+  // Save to local history
+  history.unshift({ type: currentType, data: { ...formData }, timestamp: entry.fecha_registro, id: Date.now() });
+  localStorage.setItem('1090_history', JSON.stringify(history));
+  updateHistoryUI();
+
+  // Try to send to webhook
+  if (webhookUrl) {
+    try {
+      showToast('sending', '📡 Enviando a Excel...');
+      const resp = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(entry)
+      });
+      if (resp.ok) {
+        showToast('success', '✅ Guardado en Excel exitosamente');
+      } else {
+        showToast('error', '⚠️ Guardado local. Error al enviar a Excel.');
+      }
+    } catch (err) {
+      showToast('error', '⚠️ Guardado local. Sin conexión al webhook.');
+    }
+  } else {
+    showToast('success', '✅ Registro guardado (modo local)');
+  }
+
+  setTimeout(() => {
+    goBack();
+  }, 2000);
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(type, message) {
+  const toast = document.getElementById('toast');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = message;
+  toast.classList.remove('hidden');
+  setTimeout(() => toast.classList.add('hidden'), 3000);
+}
+
+// ============================================================
+// HISTORY
+// ============================================================
+function updateHistoryUI() {
+  const count = history.length;
+  document.getElementById('histCount').textContent = count;
+  document.getElementById('histTotal').textContent = count;
+  const histBtn = document.getElementById('histBtn');
+  const exportBtn = document.getElementById('exportBtn');
+  if (count > 0) {
+    histBtn.classList.remove('hidden');
+    exportBtn.style.opacity = '1';
+    exportBtn.disabled = false;
+  }
+  const list = document.getElementById('historyList');
+  list.innerHTML = history.slice(0, 20).map(h => {
+    const ev = EVENT_TYPES.find(e => e.id === h.type);
+    return `<div class="hist-item">
+      <span style="font-size:18px">${ev?.icon || '📋'}</span>
+      <div class="meta">
+        <div class="name">${ev?.label || h.type}</div>
+        <div class="detail">${h.data.nombre || h.data.querella || h.data.fecha || '—'} • ${h.timestamp}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleHistory() {
+  document.getElementById('historyPanel').classList.toggle('hidden');
+}
+
+function clearHistory() {
+  if (confirm('¿Seguro que desea borrar todos los registros locales?')) {
+    history = [];
+    localStorage.setItem('1090_history', '[]');
+    updateHistoryUI();
+    document.getElementById('historyPanel').classList.add('hidden');
+    document.getElementById('histBtn').classList.add('hidden');
+    document.getElementById('exportBtn').style.opacity = '0.4';
+    document.getElementById('exportBtn').disabled = true;
+  }
+}
+
+// ============================================================
+// CSV EXPORT
+// ============================================================
+function exportCSV() {
+  if (!history.length) return;
+  const rows = history.map(h => ({ tipo_evento: h.type, fecha_registro: h.timestamp, ...h.data }));
+  const keys = [...new Set(rows.flatMap(Object.keys))];
+  const csv = [
+    keys.join(','),
+    ...rows.map(r => keys.map(k => `"${String(r[k] ?? '').replace(/"/g, '""')}"`).join(','))
+  ].join('\n');
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `10-90_registros_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ============================================================
+// SETTINGS / WEBHOOK
+// ============================================================
+function toggleSettings() {
+  const bar = document.getElementById('settingsBar');
+  if (!bar.classList.contains('active')) {
+    const pin = prompt('🔒 Ingrese el PIN de administrador:');
+    if (pin !== ADMIN_PIN) {
+      if (pin !== null) showToast('error', '❌ PIN incorrecto');
+      return;
+    }
+  }
+  bar.classList.toggle('active');
+}
+
+function saveWebhook() {
+  webhookUrl = document.getElementById('webhookUrl').value.trim();
+  localStorage.setItem('1090_webhook', webhookUrl);
+  updateWebhookStatus();
+}
+
+function updateWebhookStatus() {
+  const el = document.getElementById('webhookStatus');
+  if (webhookUrl) {
+    el.innerHTML = '<span class="status-dot green"></span> Webhook configurado — datos se envían a Excel';
+  } else {
+    el.innerHTML = '<span class="status-dot yellow"></span> Sin configurar — datos solo se guardan localmente';
+  }
+}
+
+// ============================================================
+// SEARCHABLE SELECT (for long lists like delitos)
+// ============================================================
+let activeSearchField = null;
+
+function getOptionsForField(fieldName) {
+  for (const typeId in FORMS) {
+    for (const sec of FORMS[typeId].sections) {
+      for (const f of sec.fields) {
+        if (f.n === fieldName && f.o) return f.o;
+      }
+    }
+  }
+  return [];
+}
+
+function openSearchSelect(fieldName) {
+  activeSearchField = fieldName;
+  const options = getOptionsForField(fieldName);
+  const currentVal = formData[fieldName] || '';
+
+  const overlay = document.createElement('div');
+  overlay.className = 'ss-dropdown';
+  overlay.id = 'ssOverlay';
+  overlay.innerHTML = `
+    <div style="flex:1" onclick="closeSearchSelect()"></div>
+    <div class="ss-panel">
+      <div class="ss-search-wrap">
+        <input class="ss-search" id="ssSearch" placeholder="🔍 Buscar delito por código o nombre..." autocomplete="off" autofocus>
+      </div>
+      <div class="ss-list" id="ssList"></div>
+      <div class="ss-cancel" onclick="closeSearchSelect()">Cancelar</div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  renderSearchOptions(options, currentVal, '');
+
+  const searchInput = document.getElementById('ssSearch');
+  setTimeout(() => searchInput.focus(), 100);
+  searchInput.addEventListener('input', function() {
+    renderSearchOptions(options, currentVal, this.value.toLowerCase());
+  });
+}
+
+function renderSearchOptions(options, currentVal, filter) {
+  const list = document.getElementById('ssList');
+  if (!list) return;
+  let html = '';
+  options.forEach(op => {
+    if (op.startsWith('──')) {
+      if (!filter) {
+        html += `<div class="ss-item group-header">${op.replace(/─/g, '').trim()}</div>`;
+      }
+    } else {
+      if (filter && !op.toLowerCase().includes(filter)) return;
+      const sel = op === currentVal ? 'selected' : '';
+      html += `<div class="ss-item ${sel}" onclick="selectSearchOption('${op.replace(/'/g, "\\'")}')">${sel ? '✔ ' : ''}${op}</div>`;
+    }
+  });
+  if (!html) html = '<div style="padding:20px;text-align:center;color:#94a3b8">No se encontraron resultados</div>';
+  list.innerHTML = html;
+}
+
+function selectSearchOption(value) {
+  formData[activeSearchField] = value;
+  const display = document.querySelector(`#ss_${activeSearchField} .ss-display`);
+  if (display) {
+    display.textContent = value;
+    display.classList.remove('placeholder');
+  }
+  closeSearchSelect();
+}
+
+function closeSearchSelect() {
+  const overlay = document.getElementById('ssOverlay');
+  if (overlay) overlay.remove();
+  activeSearchField = null;
+}
+
+// ============================================================
+// START
+// ============================================================
+init();
+</script>
+
+</body>
+</html>
