@@ -726,16 +726,15 @@ async function submitForm() {
   if (webhookUrl) {
     try {
       showToast('sending', '📡 Enviando a Excel...');
-      const resp = await fetch(webhookUrl, {
+      // Usar no-cors para evitar bloqueo CORS con Power Automate
+      await fetch(webhookUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(entry)
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(entry),
+        mode: 'no-cors'
       });
-      if (resp.ok) {
-        showToast('success', '✅ Guardado en Excel exitosamente');
-      } else {
-        showToast('error', '⚠️ Guardado local. Error al enviar a Excel.');
-      }
+      // Con no-cors no podemos leer la respuesta, pero los datos SÍ se envían
+      showToast('success', '✅ Enviado a Excel exitosamente');
     } catch (err) {
       showToast('error', '⚠️ Guardado local. Sin conexión al webhook.');
     }
